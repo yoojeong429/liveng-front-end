@@ -25,9 +25,6 @@ import Svg, {
   LinearGradient as SvgGradient,
 } from 'react-native-svg';
 
-// =============================================================
-// 🌐 백엔드 서버 주소
-// =============================================================
 const BASE_URL = 'https://cobalt-unretired-fastness.ngrok-free.dev';
 
 const DAY_MAP = {
@@ -39,10 +36,6 @@ const DAY_MAP = {
   sat: '토',
   sun: '일',
 };
-
-// =============================================================
-// 🗓️ 초기 주간 학습 기록
-// =============================================================
 const INITIAL_WEEKLY_ATTENDANCE = [
   { key: 'mon', day: '월', status: 'disabled' },
   { key: 'tue', day: '화', status: 'disabled' },
@@ -53,17 +46,12 @@ const INITIAL_WEEKLY_ATTENDANCE = [
   { key: 'sun', day: '일', status: 'disabled' },
 ];
 
-// =============================================================
-// 🔥 기존 불꽃 그래픽
-// =============================================================
 const RealFlameGraphic = ({
   stage = 'normal',
   scale = 1,
   colors,
 }) => {
-  // -----------------------------------------------------------
-  // 불꽃이 꺼진 상태
-  // -----------------------------------------------------------
+
   if (stage === 'danger_3d') {
     return (
       <View
@@ -134,9 +122,6 @@ const RealFlameGraphic = ({
     );
   }
 
-  // -----------------------------------------------------------
-  // 일반 불꽃 색상
-  // -----------------------------------------------------------
   const outerGrad =
     colors?.outer || [
       '#FF6D00',
@@ -172,7 +157,6 @@ const RealFlameGraphic = ({
       >
         <Defs>
 
-          {/* 바깥쪽 불꽃 Gradient */}
           <SvgGradient
             id={outerId}
             x1="0%"
@@ -197,7 +181,6 @@ const RealFlameGraphic = ({
             />
           </SvgGradient>
 
-          {/* 안쪽 불꽃 Gradient */}
           <SvgGradient
             id={innerId}
             x1="0%"
@@ -222,10 +205,6 @@ const RealFlameGraphic = ({
           </SvgGradient>
 
         </Defs>
-
-        {/* ---------------------------------------------------
-            불꽃 외곽 그림자
-        --------------------------------------------------- */}
         <Path
           d="M60 125 C30 125, 20 85, 38 55 C48 70, 52 50, 60 20 C68 50, 72 70, 82 55 C100 85, 90 125, 60 125 Z"
           fill={`url(#${outerId})`}
@@ -233,9 +212,6 @@ const RealFlameGraphic = ({
           transform="scale(1.08) translate(-4, -5)"
         />
 
-        {/* ---------------------------------------------------
-            불꽃 주변 Spark
-        --------------------------------------------------- */}
         <Path
           d="M 32 40 L 35 48 L 28 46 Z"
           fill={sparkColor}
@@ -263,35 +239,21 @@ const RealFlameGraphic = ({
           fill={sparkColor}
           opacity={0.9}
         />
-
-        {/* ---------------------------------------------------
-            바깥쪽 불꽃
-        --------------------------------------------------- */}
         <Path
           d="M60 125 C30 125, 20 85, 38 55 C48 70, 52 50, 60 20 C68 50, 72 70, 82 55 C100 85, 90 125, 60 125 Z"
           fill={`url(#${outerId})`}
         />
 
-        {/* ---------------------------------------------------
-            안쪽 불꽃
-        --------------------------------------------------- */}
         <Path
           d="M60 120 C42 120, 35 92, 47 70 C52 80, 56 68, 60 48 C64 68, 68 80, 73 70 C85 92, 78 120, 60 120 Z"
           fill={`url(#${innerId})`}
         />
-
-        {/* ---------------------------------------------------
-            중심 하이라이트
-        --------------------------------------------------- */}
         <Path
           d="M60 115 C50 115, 45 98, 52 82 C56 88, 60 68, 60 68 C60 68, 64 88, 68 82 C75 98, 70 115, 60 115 Z"
           fill="#FFFFFF"
           opacity={0.85}
         />
 
-        {/* ---------------------------------------------------
-            불꽃 하단
-        --------------------------------------------------- */}
         <Path
           d="M45 124 C50 120, 70 120, 75 124 C78 127, 42 127, 45 124 Z"
           fill={outerGrad[0]}
@@ -303,17 +265,10 @@ const RealFlameGraphic = ({
   );
 };
 
-// =============================================================
-// 🏠 Home Screen
-// =============================================================
 export default function HomeScreen() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
-
-  // ===========================================================
-  // 📊 사용자 데이터
-  // ===========================================================
   const [userData, setUserData] = useState({
     profileImage:
       'https://www.bootdey.com/img/Content/avatar/avatar1.png',
@@ -332,24 +287,13 @@ export default function HomeScreen() {
     // flame_level
     flameLevel: 0,
   });
-
-  // ===========================================================
-  // 🎯 오늘 목표
-  // ===========================================================
   const [todayGoal, setTodayGoal] = useState({
     current: 0,
     target: 5,
   });
 
-  // ===========================================================
-  // 🗓️ 주간 학습 기록
-  // ===========================================================
   const [weeklyAttendance, setWeeklyAttendance] =
     useState(INITIAL_WEEKLY_ATTENDANCE);
-
-  // ===========================================================
-  // 🌐 Home 데이터 가져오기
-  // ===========================================================
   const fetchHomeData = async () => {
     try {
       const userId = 1;
@@ -368,10 +312,6 @@ export default function HomeScreen() {
       const data = await response.json();
 
       if (data.success) {
-
-        // -----------------------------------------------------
-        // 🔥 Streak 데이터
-        // -----------------------------------------------------
         setUserData((prev) => ({
           ...prev,
 
@@ -387,10 +327,6 @@ export default function HomeScreen() {
           flameLevel:
             data.flame_level ?? 0,
         }));
-
-        // -----------------------------------------------------
-        // 🎯 오늘 목표
-        // -----------------------------------------------------
         setTodayGoal({
           current:
             data.today_word_count ?? 0,
@@ -398,10 +334,6 @@ export default function HomeScreen() {
           target:
             data.daily_goal ?? 5,
         });
-
-        // -----------------------------------------------------
-        // 🗓️ 주간 학습 기록
-        // -----------------------------------------------------
         if (
           data.weekly_study &&
           Array.isArray(data.weekly_study)
@@ -435,19 +367,12 @@ export default function HomeScreen() {
       setLoading(false);
     }
   };
-
-  // ===========================================================
-  // 🔄 화면에 다시 들어올 때 데이터 새로고침
-  // ===========================================================
   useFocusEffect(
     useCallback(() => {
       fetchHomeData();
     }, [])
   );
 
-  // ===========================================================
-  // 🔥 불꽃 부유 애니메이션
-  // ===========================================================
   const floatAnim =
     useRef(
       new Animated.Value(0)
@@ -481,14 +406,7 @@ export default function HomeScreen() {
     ).start();
   }, []);
 
-  // ===========================================================
-  // 🔥 Streak에 따른 불꽃 상태
-  // ===========================================================
   const getFlameState = () => {
-
-    // ---------------------------------------------------------
-    // 0일
-    // ---------------------------------------------------------
     if (userData.streak === 0) {
       return {
         stage: 'danger_3d',
@@ -514,10 +432,6 @@ export default function HomeScreen() {
         },
       };
     }
-
-    // ---------------------------------------------------------
-    // 3일 이상 미학습
-    // ---------------------------------------------------------
     if (userData.missedDays >= 3) {
       return {
         stage: 'danger_3d',
@@ -527,10 +441,6 @@ export default function HomeScreen() {
         color: '#757575',
       };
     }
-
-    // ---------------------------------------------------------
-    // 30일 이상
-    // ---------------------------------------------------------
     if (userData.streak >= 30) {
       return {
         stage: 'normal',
@@ -556,10 +466,6 @@ export default function HomeScreen() {
         },
       };
     }
-
-    // ---------------------------------------------------------
-    // 14일 이상
-    // ---------------------------------------------------------
     if (userData.streak >= 14) {
       return {
         stage: 'normal',
@@ -585,10 +491,6 @@ export default function HomeScreen() {
         },
       };
     }
-
-    // ---------------------------------------------------------
-    // 하루 놓침
-    // ---------------------------------------------------------
     if (userData.missedDays === 1) {
       return {
         stage: 'warning_1d',
@@ -614,10 +516,6 @@ export default function HomeScreen() {
         },
       };
     }
-
-    // ---------------------------------------------------------
-    // 7일 이상
-    // ---------------------------------------------------------
     if (userData.streak >= 7) {
       return {
         stage: 'normal',
@@ -643,10 +541,6 @@ export default function HomeScreen() {
         },
       };
     }
-
-    // ---------------------------------------------------------
-    // 기본
-    // ---------------------------------------------------------
     return {
       stage: 'normal',
       scale: 0.85,
@@ -674,10 +568,6 @@ export default function HomeScreen() {
 
   const flameInfo =
     getFlameState();
-
-  // ===========================================================
-  // 🎯 목표 진행률
-  // ===========================================================
   const goalProgress =
     todayGoal.target > 0
       ? Math.min(
@@ -688,9 +578,6 @@ export default function HomeScreen() {
         )
       : 0;
 
-  // ===========================================================
-  // ⏳ 로딩
-  // ===========================================================
   if (loading) {
     return (
       <SafeAreaView
@@ -710,9 +597,6 @@ export default function HomeScreen() {
     );
   }
 
-  // ===========================================================
-  // 🏠 화면
-  // ===========================================================
   return (
     <SafeAreaView
       style={styles.container}
@@ -723,10 +607,6 @@ export default function HomeScreen() {
           styles.scrollContent
         }
       >
-
-        {/* =====================================================
-            Top Header
-        ===================================================== */}
         <View style={styles.topHeader}>
 
           <Image
@@ -738,7 +618,6 @@ export default function HomeScreen() {
 
           <View style={styles.headerRight}>
 
-            {/* 보석 */}
             <View style={styles.badgeChip}>
               <Ionicons
                 name="diamond"
@@ -753,7 +632,6 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* Streak */}
             <View style={styles.badgeChip}>
               <Text
                 style={{ fontSize: 13 }}
@@ -774,7 +652,6 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* 알림 */}
             <TouchableOpacity
               style={styles.iconBtn}
             >
@@ -791,10 +668,6 @@ export default function HomeScreen() {
 
           </View>
         </View>
-
-        {/* =====================================================
-            🔥 메인 불꽃 영역
-        ===================================================== */}
         <View style={styles.flameSection}>
 
           <Text
@@ -842,7 +715,6 @@ export default function HomeScreen() {
             </Animated.View>
           </View>
 
-          {/* 최고 기록 */}
           <View
             style={styles.recordTooltip}
           >
@@ -861,9 +733,6 @@ export default function HomeScreen() {
 
         </View>
 
-        {/* =====================================================
-            🎯 오늘 목표 카드
-        ===================================================== */}
         <View style={styles.goalCard}>
 
           <View
@@ -898,8 +767,6 @@ export default function HomeScreen() {
             </Text>
 
           </View>
-
-          {/* 진행률 */}
           <View
             style={
               styles.progressBarTrack
@@ -916,7 +783,6 @@ export default function HomeScreen() {
             />
           </View>
 
-          {/* 학습 시작 */}
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() =>
@@ -961,9 +827,6 @@ export default function HomeScreen() {
 
         </View>
 
-        {/* =====================================================
-            🗓️ 주간 학습 기록
-        ===================================================== */}
         <View
           style={styles.recordCard}
         >
@@ -1043,9 +906,6 @@ export default function HomeScreen() {
 
         </View>
 
-        {/* =====================================================
-            🤖 하단 안내 배너
-        ===================================================== */}
         <View
           style={styles.bannerCard}
         >
@@ -1088,10 +948,6 @@ export default function HomeScreen() {
     </SafeAreaView>
   );
 }
-
-// =============================================================
-// 🎨 Styles
-// =============================================================
 const styles = StyleSheet.create({
 
   container: {
@@ -1105,9 +961,6 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
 
-  // ===========================================================
-  // Top Header
-  // ===========================================================
   topHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1167,10 +1020,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: '#ef4444',
   },
-
-  // ===========================================================
-  // 🔥 Flame Section
-  // ===========================================================
   flameSection: {
     alignItems: 'center',
     marginVertical: 12,
@@ -1229,9 +1078,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  // ===========================================================
-  // 🎯 Goal Card
-  // ===========================================================
   goalCard: {
     backgroundColor: '#ffffff',
     borderRadius: 24,
@@ -1298,9 +1144,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // ===========================================================
-  // 🗓️ Attendance Card
-  // ===========================================================
   recordCard: {
     backgroundColor: '#ffffff',
     borderRadius: 24,
@@ -1353,9 +1196,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f5f9',
   },
 
-  // ===========================================================
-  // 🤖 Banner
-  // ===========================================================
   bannerCard: {
     backgroundColor: '#ffffff',
     borderRadius: 20,
