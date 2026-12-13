@@ -35,18 +35,11 @@ import {
   View
 } from 'react-native';
 
-// AI 첫 발화 타이핑 애니메이션
-
-// AI 첫 발화 글자 순차 표시
-
-
 const { width, height } = Dimensions.get('window');
 const BASE_URL = 'https://cobalt-unretired-fastness.ngrok-free.dev';
 
-// 백엔드가 꺼져있을 때는 true
 const USE_MOCK = false;
 
-// 파동 개수 (12개)
 const WAVE_BAR_COUNT = 12;
 
 export default function CameraScreen({ onSaveToFeedback }) {
@@ -65,7 +58,6 @@ const animateOpeningText = (text, duration) => {
 
   let index = 0;
 
-  // 전체 문장 길이에 맞춰 글자 출력 간격 계산
   const interval = duration / text.length;
 
   openingTypingRef.current = setInterval(() => {
@@ -92,7 +84,6 @@ const recorderState = useAudioRecorderState(audioRecorder);
   const [permission, requestPermission] = useCameraPermissions();
   
 
-  // 화면 단계: 'CAMERA' | 'ANALYZING' | 'MAIN_LEARNING' | 'CHAT'
   const [step, setStep] = useState('CAMERA');
 const [capturedPhotoUri, setCapturedPhotoUri] = useState(null);
 const [capturedPhotoUris, setCapturedPhotoUris] = useState([]);
@@ -101,7 +92,6 @@ const [directionObjects, setDirectionObjects] = useState({});
 
 const PHOTO_DIRECTIONS = ['앞쪽', '오른쪽', '뒤쪽', '왼쪽'];
 
-// 4방향 촬영
 const [capturedPhotos, setCapturedPhotos] = useState({
   front: null,
   right: null,
@@ -109,31 +99,25 @@ const [capturedPhotos, setCapturedPhotos] = useState({
   left: null,
 });
 
-// 현재 촬영할 방향
 const [captureDirection, setCaptureDirection] = useState('front');
 const [isCameraReady, setIsCameraReady] = useState(false);
 const [isTakingPicture, setIsTakingPicture] = useState(false);
 
-// 4장 촬영이 끝났는지
 const CAPTURE_DIRECTIONS = [
   { key: 'front', label: '앞쪽', instruction: '앞쪽 공간을 촬영해주세요' },
   { key: 'right', label: '오른쪽', instruction: '오른쪽 공간을 촬영해주세요' },
   { key: 'back', label: '뒤쪽', instruction: '뒤쪽 공간을 촬영해주세요' },
   { key: 'left', label: '왼쪽', instruction: '왼쪽 공간을 촬영해주세요' },
 ];
-  // 인식 및 상태 관리
   const [selectedObjectId, setSelectedObjectId] = useState(null);
 const [currentSpace, setCurrentSpace] = useState('');
   const [detectedObjects, setDetectedObjects] = useState([]);
   const [selectedObject, setSelectedObject] = useState(null);
   const [recommendedTopics, setRecommendedTopics] = useState([]);
 
-  // UI 모달 및 피드백 버튼 노출 상태
   const [isTopicDrawerOpen, setIsTopicDrawerOpen] = useState(false);
   const [showFeedbackBtn, setShowFeedbackBtn] = useState(false);
   const [showRecommendedTopics, setShowRecommendedTopics] = useState(false);
-
-  // 대화 및 AI 상태
   const [isStartingConversation, setIsStartingConversation] = useState(false);
   const [sessionId, setSessionId] = useState(null);
   const [activeDialogue, setActiveDialogue] = useState([]);
@@ -141,10 +125,8 @@ const [currentSpace, setCurrentSpace] = useState('');
   const [currentTopic, setCurrentTopic] = useState('');
   const [contextId, setContextId] = useState(null);
   const scrollViewRef = useRef(null);
-  // 🎙️ 음성 녹음/인식 상태: 'IDLE' | 'RECORDING' | 'PROCESSING'
   const [recordingState, setRecordingState] = useState('IDLE');
 
-// AI 응답 대기 점 애니메이션
 const thinkingDots = useRef([
   new Animated.Value(0),
   new Animated.Value(0),
@@ -196,15 +178,12 @@ useEffect(() => {
   return () => animation.stop();
 }, [aiStatus]);
 
-  // 🌊 음성 파동 애니메이션
   const waveAnimValues = useRef(
     Array.from({ length: WAVE_BAR_COUNT }, () => new Animated.Value(6))
   ).current;
 
-  // 패러프레이징 토글 상태
   const [showParaphraseMap, setShowParaphraseMap] = useState({});
 
-  // 예: 주제를 선택하거나 대화 화면으로 전환되는 함수
 const startChat = (topic) => {
   setCurrentTopic(topic);
   
@@ -212,7 +191,7 @@ const startChat = (topic) => {
   setTimeLeft(40); 
   setShowFeedbackBtn(false);
   
-  setStep('CHAT'); // 화면을 CHAT 단계로 전환 (이제 useEffect 타이머 동작!)
+  setStep('CHAT');
 };
 const sendVoiceState = async (event) => {
   try {
@@ -249,7 +228,6 @@ const startRecording = async () => {
 
     await sendVoiceState('user_speech_started');
 
-    // 이미 녹음 중이거나 준비 중인지 확인
     if (recorderState.isRecording) {
       console.log('이미 녹음 중입니다.');
       return;
@@ -293,10 +271,8 @@ const stopRecording = async () => {
       throw new Error('녹음 파일을 가져오지 못했습니다.');
     }
 
-    // 1. 음성 파일을 백엔드에 전송하고 AI 응답까지 대기
     await sendAudioToBackend(audioUri);
 
-    // 2. 사용자 발화 처리 완료 알림
     await sendVoiceState('user_speech_finished');
 
   } catch (error) {
@@ -312,14 +288,11 @@ const stopRecording = async () => {
   }
 };
 
-
-  //타이머
 const [timeLeft, setTimeLeft] = useState(30);
 
 useEffect(() => {
   let timer;
 
-  // step이 'CHAT'일 때만 타이머 동작
   if (step === 'CHAT') {
     if (timeLeft > 0) {
       timer = setInterval(() => {
@@ -334,7 +307,6 @@ useEffect(() => {
   return () => clearInterval(timer);
 }, [step, timeLeft]);
 
-  // 🌊 흘러가는 음성 파동 애니메이션
   useEffect(() => {
     let animations = [];
 
@@ -415,8 +387,6 @@ useEffect(() => {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // 1. 이미지 통합 분석
-// 1. 이미지 통합 분석
 const processImageAnalysis = async (photoUri) => {
   setStep('ANALYZING');
 
@@ -428,7 +398,6 @@ const processImageAnalysis = async (photoUri) => {
   try {
     const formData = new FormData();
 
-    // 💡 단건 분석도 File 객체 규격으로 생성
     const imageFile = new File(formattedUri);
     formData.append('file', imageFile);
 
@@ -521,9 +490,7 @@ if (!YOLO_WIDTH || !YOLO_HEIGHT) {
         return null;
       }
 
-      const { x1, y1, x2, y2 } = obj.box;
-
-     // Bounding Box 중심 좌표 계산
+const { x1, y1, x2, y2 } = obj.box;
 const centerX = (x1 + x2) / 2;
 const centerY = (y1 + y2) / 2;
 
@@ -534,7 +501,6 @@ const y = (centerY / YOLO_HEIGHT) * height;
 const boxWidth = ((x2 - x1) / YOLO_WIDTH) * width;
 const boxHeight = ((y2 - y1) / YOLO_HEIGHT) * height;
 
-      // 잘못된 크ㄴ기의 박스 제외
       if (boxWidth <= 0 || boxHeight <= 0) {
         console.warn('⚠️ Bounding Box 크기 오류:', obj);
         return null;
@@ -549,8 +515,6 @@ const boxHeight = ((y2 - y1) / YOLO_HEIGHT) * height;
         y,
         w: boxWidth,
         h: boxHeight,
-
-        // 원본 YOLO 좌표 보관
         box: obj.box,
       };
 
@@ -627,7 +591,7 @@ const handleTakePicture = async () => {
       )?.label} 촬영 시작`
     );
 
-    // 사진 촬영
+
     const photo = await cameraRef.current.takePictureAsync({
   quality: 0.6,
   skipProcessing: true,
@@ -640,7 +604,6 @@ if (!photo?.uri) {
 
 console.log('✅ 원본 사진 촬영 성공:', photo.uri);
 
-// 📐 사진 크기 줄이기
 const resizedPhoto = await ImageManipulator.manipulateAsync(
   photo.uri,
   [
@@ -662,17 +625,13 @@ const currentIndex = CAPTURE_DIRECTIONS.findIndex(
   (item) => item.key === captureDirection
 );
 
-// 현재 방향 사진 저장
+
 const updatedPhotos = {
   ...capturedPhotos,
   [captureDirection]: resizedPhoto.uri,
 };
 
 setCapturedPhotos(updatedPhotos);
-
-    // ==========================================
-    // 아직 4장이 안 끝났으면 다음 방향으로 이동
-    // ==========================================
     if (currentIndex < CAPTURE_DIRECTIONS.length - 1) {
       const nextDirection =
         CAPTURE_DIRECTIONS[currentIndex + 1];
@@ -681,17 +640,12 @@ setCapturedPhotos(updatedPhotos);
         `➡️ 다음 방향: ${nextDirection.label}`
       );
 
-      // 잠깐 기다린 뒤 방향 변경
       setTimeout(() => {
         setCaptureDirection(nextDirection.key);
       }, 300);
 
       return;
     }
-
-    // ==========================================
-    // 4장 모두 촬영 완료
-    // ==========================================
     console.log('🎉 4방향 촬영 완료');
 
     setCapturedPhotoUri(updatedPhotos.front);
@@ -714,7 +668,7 @@ const handlePickImages = async () => {
     }
 
    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'], // 👈 이렇게 문자열 배열이나 새로운 MediaType으로 변경
+      mediaTypes: ['images'], 
       allowsMultipleSelection: true,
       selectionLimit: 4,
       quality: 0.8,
@@ -788,8 +742,6 @@ const processFourImages = async (photos) => {
     console.log('🚀 4방향 이미지 분석 시작');
 
     const formData = new FormData();
-
-    // ✅ 성공했던 File 객체 활용 방식
     const frontFile = new File(photos.front);
     const rightFile = new File(photos.right);
     const backFile = new File(photos.back);
@@ -828,15 +780,9 @@ const processFourImages = async (photos) => {
       );
     }
 
-// 백엔드가 반환한 공간 인식 ID 저장
 setContextId(data.contextId ?? null);
 
 console.log('📌 저장된 contextId:', data.contextId);
-
-    // =====================================
-    // 사진 순서 저장
-    // front → right → back → left
-    // =====================================
 
     setCapturedPhotoUris([
       photos.front,
@@ -847,12 +793,8 @@ console.log('📌 저장된 contextId:', data.contextId);
 
     setCurrentPhotoIndex(0);
 
-    // 기존 코드와의 호환
     setCapturedPhotoUri(photos.front);
 
-    // =====================================
-    // 방향별 분석 결과
-    // =====================================
 
     const views = data.views || {};
 
@@ -861,9 +803,6 @@ console.log('📌 저장된 contextId:', data.contextId);
     console.log('뒤:', views.back);
     console.log('왼쪽:', views.left);
 
-  // =====================================
-// 1. 백엔드 응답에서 방향별 데이터 추출
-// =====================================
 
 const directions = ['front', 'right', 'back', 'left'];
 
@@ -873,11 +812,6 @@ directions.forEach((direction) => {
   objectsByDirection[direction] =
     views[direction]?.objects || [];
 });
-
-
-// =====================================
-// 방향별 객체 중심 좌표 변환
-// =====================================
 
 const convertedObjectsByDirection = {};
 
@@ -909,15 +843,13 @@ directions.forEach((direction) => {
 
       const { x1, y1, x2, y2 } = obj.box;
 
-      // YOLO Bounding Box 중앙 좌표
+
       const centerX = (Number(x1) + Number(x2)) / 2;
       const centerY = (Number(y1) + Number(y2)) / 2;
 
-      // 원본 이미지 좌표 → 화면 좌표
       const x = centerX * scale + offsetX;
       const y = centerY * scale + offsetY;
 
-      // 화면 밖의 객체 제외
       if (
         x < 0 || x > width ||
         y < 0 || y > height
@@ -945,9 +877,6 @@ setDetectedObjects(
 );
 
 setSelectedObject(null);
-
-// ⭐⭐⭐ 이 부분은 반드시 그대로 아래에 있어야 함
-
 const space =
   views.front?.space ||
   views.front?.place ||
@@ -961,13 +890,7 @@ const space =
 
 setCurrentSpace(space);
 
-console.log('🏠 현재 공간:', space);
-
-// =====================================
-// 추천 주제
-// =====================================
-
-// 백엔드 추천 주제 계산 구조는 유지
+console.log('🏠 현재 공간:', space); 
 const recommendedTopicsFromBackend = [];
 
 Object.values(views).forEach((view) => {
@@ -998,7 +921,6 @@ recommendedTopicsFromBackend.forEach((item) => {
 });
 
 
-    // 백엔드에서 반환한 장소별 추천 주제 사용
     const topics = Array.isArray(data?.topics)
       ? data.topics
       : [];
@@ -1006,12 +928,6 @@ recommendedTopicsFromBackend.forEach((item) => {
     setRecommendedTopics(topics);
 
     console.log('🎯 추천 주제:', topics);
-
-
-    // =====================================
-    // 메인 학습 화면
-    // =====================================
-
     console.log('🎉 4장 이미지 분석 전체 완료');
 
     setStep('MAIN_LEARNING');
@@ -1030,10 +946,6 @@ recommendedTopicsFromBackend.forEach((item) => {
     setStep('CAMERA');
   }
 };
-
-// ==========================================
-// 4방향 분석 결과 통합
-// ==========================================
 const mergeFourImageResults = (results, photos) => {
   console.log('🔄 4방향 분석 결과 통합 시작');
 
@@ -1045,9 +957,6 @@ const mergeFourImageResults = (results, photos) => {
     const data = result.data;
     const direction = result.direction;
 
-    // =====================================
-    // 1. 공간 정보
-    // =====================================
     if (!mergedSpace) {
       mergedSpace =
         data?.space ||
@@ -1055,13 +964,9 @@ const mergeFourImageResults = (results, photos) => {
         data?.detected_space ||
         '';
     }
-
-
-// 2. 객체 정보
-// =====================================
 if (Array.isArray(data?.objects)) {
   const directionObjects = data.objects.map((obj, index) => {
-      // Bounding Box 확인
+
       if (
         !obj?.box ||
         typeof obj.box.x1 !== 'number' ||
@@ -1076,26 +981,14 @@ if (Array.isArray(data?.objects)) {
         return null;
       }
 
-  // =====================================
-// YOLO Bounding Box (x1, y1, x2, y2)
-// =====================================
 const { x1, y1, x2, y2 } = obj.box;
 
-// Bounding Box의 좌상단, 너비, 높이
 const boxLeft = x1;
 const boxTop = y1;
 const boxWidth = x2 - x1;
 const boxHeight = y2 - y1;
-
-// =====================================
-// 백엔드가 보내준 실제 이미지 크기
-// =====================================
 const imageWidth = data?.image_size?.width || 990;
 const imageHeight = data?.image_size?.height || 1920;
-
-// =====================================
-// YOLO 원본 좌표 → 모바일 화면 스케일링 좌표
-// =====================================
 const screenX = (boxLeft / imageWidth) * width;
 const screenY = (boxTop / imageHeight) * height;
 const screenW = (boxWidth / imageWidth) * width;
@@ -1118,15 +1011,12 @@ return {
 
   confidence: obj.confidence || 0,
 
-  // 바운딩 박스용 화면 변환 값 전달
   x: screenX,
   y: screenY,
   w: screenW,
   h: screenH,
 
   box: obj.box,
-
-  // ⭐ 이 객체가 어느 사진에 있는지 저장
   direction,
 };
     })
@@ -1134,10 +1024,6 @@ return {
 
   mergedObjects.push(...directionObjects);
 }
-
-    // =====================================
-    // 3. 추천 주제
-    // =====================================
     const topics =
       data?.ai?.expressions ||
       data?.expressions ||
@@ -1149,9 +1035,6 @@ return {
     }
   });
 
-  // =====================================
-  // 4. 추천 주제 중복 제거
-  // =====================================
   mergedTopics = [...new Set(mergedTopics)];
 
   console.log('🏠 통합 공간:', mergedSpace);
@@ -1164,9 +1047,6 @@ return {
     mergedTopics
   );
 
-  // =====================================
-  // 5. State 저장
-  // =====================================
   setCurrentSpace(
     mergedSpace || '공간'
   );
@@ -1179,20 +1059,12 @@ return {
     mergedTopics.length > 0
       ? mergedTopics
       : DUMMY_TOPICS
-  );
-
-  // =====================================
-  // 6. 대표 사진 = 앞쪽 사진
-  // =====================================
+  ); 
   if (photos?.front) {
     setCapturedPhotoUri(
       photos.front
     );
   }
-
-  // =====================================
-  // 7. 학습 화면으로 이동
-  // =====================================
   setStep('MAIN_LEARNING');
 };
 
@@ -1200,7 +1072,6 @@ return {
     if (Speech) Speech.speak(word, { language: 'en-US' });
   };
 const startFreeConversationAPI = async () => {
-  // 중복 요청 방지
   if (isStartingConversation) return;
 
   console.log('🚀 자유주제 대화 시작');
@@ -1219,9 +1090,7 @@ const startFreeConversationAPI = async () => {
 
 formData.append('user_id', String(userId));
 formData.append('contextId', String(contextId));
-formData.append('mode', 'free');
-
-// 자유주제이므로 topic_id는 보내지 않음
+formData.append('mode', 'free'); 
     const response = await fetch(
       `${BASE_URL}/voice/conversation/start`,
       {
@@ -1258,10 +1127,6 @@ formData.append('mode', 'free');
     }
 
     setSessionId(newSessionId);
-
-// 4. AI 첫 인사 준비
-
-// AI 첫 인사 준비
 const openingText = data?.ai_text || '';
 
 // 기존 애니메이션이 실행 중이면 중지
@@ -1270,10 +1135,8 @@ if (openingTypingRef.current) {
   openingTypingRef.current = null;
 }
 
-// 첫 인사 글자 초기화
 setOpeningDisplayText('');
 
-// 첫 인사 말풍선 등록
 setActiveDialogue(
   openingText
     ? [{
@@ -1285,20 +1148,12 @@ setActiveDialogue(
     : []
 );
 
-// 대화 화면으로 이동
+
 setStep('CHAT');
-
-// 첫 인사 애니메이션 실행
 if (openingText) {
-  // 예상 음성 재생 시간 계산
   const estimatedDuration = (openingText.length / 9.5) * 1000;
-
   await Speech.stop();
-
-  // 텍스트 애니메이션 실행 (한 번만 호출)
   animateOpeningText(openingText, estimatedDuration);
-
-  // AI 음성 재생
   Speech.speak(openingText, {
     language: 'en-US',
     rate: 0.95,
@@ -1347,21 +1202,17 @@ if (openingText) {
   setIsStartingConversation(false);
 }
 };
-  // 4. 대화 시작
   const playKokoroAudio = async (audioBase64) => {
   if (!audioBase64) {
     throw new Error('백엔드 음성 데이터가 없습니다.');
   }
 
   try {
-    // 기존 음성 플레이어 정리
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
       audioPlayerRef.current.release();
       audioPlayerRef.current = null;
     }
-
-    // Base64 WAV 파일 생성
     const audioFile = new File(
       Paths.cache,
       `kokoro-${Date.now()}.wav`
@@ -1375,12 +1226,9 @@ if (openingText) {
 
     console.log('🎵 Kokoro WAV 파일 생성:', audioFile.uri);
 
-    // 오디오 플레이어 생성
     const player = createAudioPlayer(audioFile.uri);
 
     audioPlayerRef.current = player;
-
-    // 재생 완료까지 대기
     await new Promise((resolve, reject) => {
       let finished = false;
 
@@ -1423,7 +1271,6 @@ const startConversationAPI = async (topic) => {
   console.log('🚀 대화 시작');
   console.log('📌 선택한 주제:', topic);
 
-  // 1. 주제와 공간 인식 정보 확인
   const selectedTopicId = topic?.topic_id;
 
   if (!contextId) {
@@ -1437,8 +1284,6 @@ const startConversationAPI = async (topic) => {
     console.error('❌ topic_id가 없습니다:', topic);
     return;
   }
-
-  // 화면에 표시할 주제명
   const topicName =
     topic?.title_ko ||
     topic?.title_en ||
@@ -1455,8 +1300,6 @@ const startConversationAPI = async (topic) => {
 
   try {
     const formData = new FormData();
-
-    // 2. 백엔드에서 요구하는 필드 전송
     formData.append('user_id', String(userId));
     formData.append('contextId', String(contextId));
     formData.append('topic_id', String(selectedTopicId));
@@ -1495,8 +1338,6 @@ console.log('🤖 백엔드 응답:', {
         `HTTP ${response.status}`
       );
     }
-
-    // 3. 세션 ID 확인
     const newSessionId =
       data?.session_id ||
       data?.sessionId ||
@@ -1508,19 +1349,14 @@ console.log('🤖 백엔드 응답:', {
 
     setSessionId(newSessionId);
 
-    // 4. AI 첫 인사 준비
 const openingText = data?.ai_text || '';
 
-// 기존 첫 인사 애니메이션이 실행 중이면 중지
 if (openingTypingRef.current) {
   clearInterval(openingTypingRef.current);
   openingTypingRef.current = null;
 }
 
-// 첫 인사 글자 초기화
 setOpeningDisplayText('');
-
-// 첫 인사 말풍선 등록
 setActiveDialogue(
   openingText
     ? [{
@@ -1532,23 +1368,18 @@ setActiveDialogue(
     : []
 );
 
-// 5. 대화 화면으로 이동
 setStep('CHAT');
 
 setAiStatus('THINKING');
 setRecordingState('IDLE');
 
-// 6. AI 첫 인사 애니메이션 및 Kokoro 음성 재생
 if (openingText) {
 
-  // 예상 음성 재생 시간 계산
   const estimatedDuration = (openingText.length / 9.5) * 1000;
 
-  // 텍스트 애니메이션 실행
   animateOpeningText(openingText, estimatedDuration);
 
   try {
-    // 백엔드에서 받은 Kokoro 음성 재생
     await playKokoroAudio(data?.audio_base64);
 
     if (openingTypingRef.current) {
@@ -1618,8 +1449,6 @@ const checkPendingClosing = async (sid, retryCount = 0) => {
       }
     : undefined,
 });
-
-    // 마무리 답변이 아직 생성되지 않은 경우
     if (!data?.pending) {
       if (retryCount < 10) {
         setTimeout(() => {
@@ -1634,7 +1463,6 @@ const checkPendingClosing = async (sid, retryCount = 0) => {
       return;
     }
 
-    // 마무리 답변이 생성된 경우
     const closingText = data.response?.ai_text;
     const closingAudio = data.response?.audio_base64;
 
@@ -1660,7 +1488,6 @@ setActiveDialogue(prev => [
 ]);
 
 
-    // Kokoro 마무리 음성 재생
     try {
       console.log('🔊 Kokoro 마무리 음성 재생 시작');
       console.log('🎤 음성 데이터 존재 여부:', !!closingAudio);
@@ -1668,10 +1495,6 @@ setActiveDialogue(prev => [
       await playKokoroAudio(closingAudio);
 
       console.log('🔚 마무리 답변 재생 완료');
-
-      // ==========================================
-      // 백엔드에 재생 완료 알림
-      // ==========================================
       try {
         const stateResponse = await fetch(
           `${BASE_URL}/voice/conversation/${sid}/state`,
@@ -1794,25 +1617,9 @@ if (!response.ok || !data?.success) {
     data?.message || `HTTP ${response.status}`
   );
 }
-    // ==========================
-    // 사용자 음성 인식 결과
-    // ==========================
-
     const userText = data?.user_text || '';
-
-    // ==========================
-    // AI 답변
-    // ==========================
-
-    const aiText = data?.ai_text || '';
-
     console.log('🗣️ 사용자:', userText);
     console.log('🤖 AI:', aiText);
-
-    // ==========================
-    // 대화 내용 화면에 추가
-    // ==========================
-
     const newMessages = [];
 
     if (userText) {
@@ -1837,30 +1644,15 @@ if (newMessages.length > 0) {
     ...newMessages,
   ]);
 }
-
-// ==========================
-// AI 음성 재생
-// ==========================
-
-
-// ==========================
-// AI Kokoro 음성 재생
-// ==========================
-
 if (aiText) {
   console.log('🔊 AI 답변 Kokoro 음성 재생');
   console.log('🔚 is_closing:', data?.is_closing);
   console.log('🎤 음성 데이터 존재 여부:', !!data?.audio_base64);
 
   try {
-    // 백엔드에서 전달받은 Kokoro 음성 재생
     await playKokoroAudio(data?.audio_base64);
 
     console.log('🔊 AI 음성 재생 완료');
-
-    // ==========================================
-    // 🔚 마무리 답변이면 → 백엔드에 재생 완료 알림
-    // ==========================================
     if (data?.is_closing) {
       console.log('🔚 마무리 멘트 재생 완료 → 대화 종료 요청');
 
@@ -1905,9 +1697,6 @@ if (aiText) {
       return;
     }
 
-    // ==========================================
-    // 🔄 일반 AI 답변 → 다시 녹음 가능
-    // ==========================================
     console.log('🔄 일반 AI 답변 완료 → 다시 녹음 가능');
 
     setRecordingState('IDLE');
@@ -1927,9 +1716,6 @@ if (aiText) {
     '❌ 음성 대화 처리 에러:',
     err
   );
-
-  // 🔚 이미 마무리 처리 중인 세션이면
-  // 다시 녹음 가능 상태로 돌리지 않음
   if (
     err?.message === '마무리 답변 처리 중입니다.'
   ) {
@@ -1952,15 +1738,13 @@ if (aiText) {
   );
 }
 
-};  // ⭐ sendAudioToBackend 함수 닫기
+};  
 
 const handleMicButtonPress = async () => {
-  // AI가 생각 중이면 아무것도 하지 않음
   if (aiStatus === 'THINKING') {
     return;
   }
 
-  // 🔚 대화가 완전히 종료된 경우
   if (
     aiStatus === 'ENDED' ||
     recordingState === 'ENDED'
@@ -1969,35 +1753,28 @@ const handleMicButtonPress = async () => {
     return;
   }
 
-  // 🎙️ 녹음 중이면 → 녹음 종료
   if (recordingState === 'RECORDING') {
     await stopRecording();
     return;
   }
 
-  // 🟢 대기 중이면 → 녹음 시작
   if (recordingState === 'IDLE') {
     await startRecording();
   }
 };
-
-
-// 📌 기존 코드를 대체하는 새로운 State & 핸들러
 const [flaggedMap, setFlaggedMap] = useState({});
 const handleToggleFlag = (idx, chatItem) => {
   const itemKey = chatItem.id || `chat_${idx}`;
-
-// onSaveToFeedback: 피드백 보관함 컴포넌트/상위 상태로 저장된 항목을 넘겨주는 함수 (선택)
 setFlaggedMap((prev) => {
-    const isCurrentlyFlagged = !!prev[itemKey]; // 👈 prev[itemKey]로 검사해야 정확합니다!
+    const isCurrentlyFlagged = !!prev[itemKey]; 
     const nextFlaggedState = !isCurrentlyFlagged;
     
     const updated = { ...prev };
 
     if (isCurrentlyFlagged) {
-      delete updated[itemKey]; // 토글 OFF
+      delete updated[itemKey]; 
     } else {
-      updated[itemKey] = {     // 토글 ON
+      updated[itemKey] = {     
         id: itemKey,
         en: chatItem.text || chatItem.en || '',
         ko: chatItem.subText || chatItem.ko || '',
@@ -2005,8 +1782,6 @@ setFlaggedMap((prev) => {
         savedAt: new Date().toLocaleDateString(),
       };
     }
-
-    // 💡 외부 콜백(onSaveToFeedback)이 있다면 상태 계산 직후 내부에서 안전하게 실행
     if (onSaveToFeedback) {
       const targetItem = updated[itemKey] || { id: itemKey };
       onSaveToFeedback(targetItem, nextFlaggedState);
@@ -2015,11 +1790,6 @@ setFlaggedMap((prev) => {
     return updated;
   });
 };
-
-
-
-
-// 피드백 보관함으로 이동하는 함수/버튼에서 실행
 const handleGoToFeedback = () => {
   console.log('🎯 FeedbackScreen 이동 전 sessionId:', sessionId);
 
@@ -2035,7 +1805,6 @@ const handleGoToFeedback = () => {
     },
   });
 };
-  // 6. 유저 메시지 전송 및 AI 응답 처리
 const sendUserMessageToBackend = async (userText) => {
   if (!userText?.trim()) {
     console.warn('⚠️ 전송할 사용자 문장이 없습니다.');
@@ -2152,8 +1921,6 @@ if (data?.success && data?.ai_text) {
   console.log('🎤 AI 음성 데이터 존재 여부:', !!data?.audio_base64);
 console.log('🎤 AI 음성 형식:', data?.format);
 console.log('🎤 AI 샘플레이트:', data?.sample_rate);
-
-  // 화면에 AI 답변 추가
   setActiveDialogue((prev) => [
     ...prev,
     {
@@ -2175,7 +1942,6 @@ console.log('🎤 AI 샘플레이트:', data?.sample_rate);
     pitch: 1.0,
 
     onDone: async () => {
-  // ⭐ 모든 AI 답변은 동일하게 처리
   console.log('🔄 AI 답변 재생 완료 → 다시 녹음 가능');
 
   setRecordingState('IDLE');
@@ -2226,12 +1992,10 @@ if (!permission) return <View style={styles.center} />;
 
   return (
     <View style={styles.container}>
-      {/* ---------------- 1. 카메라 스캐너 ---------------- */}
       {step === 'CAMERA' && (
         <CameraView style={styles.camera} facing="back" ref={cameraRef}>
           <View style={styles.overlay}>
            <View style={styles.header}>
-  {/* 뒤로가기 버튼 */}
   <TouchableOpacity
     style={styles.backButton}
     onPress={() => router.back()}
@@ -2241,8 +2005,6 @@ if (!permission) return <View style={styles.center} />;
   </TouchableOpacity>
 
   <Text style={styles.headerTitle}>주변을 촬영해주세요!</Text>
-
-  {/* 제목을 중앙에 유지하기 위한 빈 공간 */}
   <View style={{ width: 38 }} />
 </View>
 
@@ -2283,8 +2045,6 @@ if (!permission) return <View style={styles.center} />;
           </View>
         </CameraView>
       )}
-
-      {/* ---------------- 2. 분석 중 로딩 ---------------- */}
       {step === 'ANALYZING' && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#3b82f6" />
@@ -2293,14 +2053,9 @@ if (!permission) return <View style={styles.center} />;
           </Text>
         </View>
       )}
-
-{/* ---------------- 3. 촬영 후 학습 화면 ---------------- */}
 {step === 'MAIN_LEARNING' && capturedPhotoUris.length > 0 && (
   <View style={styles.backgroundImage}>
-    {/* 촬영 후 화면 상단 헤더 */}
 <View style={styles.learningHeader}>
-
-  {/* 뒤로가기 */}
   <TouchableOpacity
     style={styles.learningHeaderBtn}
     onPress={() => router.back()}
@@ -2308,8 +2063,6 @@ if (!permission) return <View style={styles.center} />;
   >
     <Ionicons name="arrow-back" size={25} color="white" />
   </TouchableOpacity>
-
-  {/* 오른쪽 재촬영 */}
   <TouchableOpacity
     style={styles.learningHeaderBtn}
     onPress={() => {
@@ -2345,8 +2098,6 @@ setCurrentPhotoIndex(0);
 </Text>
       </View>
     </View>
-
-{/* 사진 슬라이더 + 방향별 YOLO 바운딩 박스 */}
 <FlatList
   style={StyleSheet.absoluteFill}
   data={capturedPhotoUris}
@@ -2377,7 +2128,6 @@ setCurrentPhotoIndex(0);
           position: 'relative',
         }}
       >
-        {/* 현재 방향 사진 */}
         <ImageBackground
           source={{ uri: item }}
           style={{
@@ -2386,9 +2136,6 @@ setCurrentPhotoIndex(0);
           }}
           resizeMode="cover"
         />
-
-
-{/* 현재 사진의 객체 도트 및 말풍선 */}
 {objects.map((obj, objectIndex) => {
   const x = Number(obj?.x);
   const y = Number(obj?.y);
@@ -2404,7 +2151,6 @@ setCurrentPhotoIndex(0);
 
   return (
     <React.Fragment key={obj?.id ?? `${direction}_${objectIndex}`}>
-      {/* 객체 도트 */}
       <TouchableOpacity
         style={[
           styles.objectDot,
@@ -2421,8 +2167,6 @@ setCurrentPhotoIndex(0);
         }}
         activeOpacity={0.8}
       />
-
-      {/* 선택된 객체의 말풍선 */}
       {isSelected && (
         <View
           style={[
@@ -2478,11 +2222,8 @@ setCurrentPhotoIndex(0);
   }}
 />
 
-    {/* AI 추천 주제 */}
 {!selectedObject && (
   <View style={styles.topicPreviewContainer}>
-
-    {/* 접혀 있는 상태에서도 항상 보이는 헤더 */}
     <TouchableOpacity
       style={styles.topicPreviewHeader}
       onPress={() =>
@@ -2518,9 +2259,7 @@ setCurrentPhotoIndex(0);
         />
       </View>
     </TouchableOpacity>
-
-    {/* 펼쳤을 때만 추천 주제 표시 */}
-    {showRecommendedTopics && (
+          {showRecommendedTopics && (
       <View style={styles.topicPreviewList}>
 
       
@@ -2557,9 +2296,6 @@ setCurrentPhotoIndex(0);
     />
   </TouchableOpacity>
 ))}
-
-
-{/* 자유주제 대화 */}
 <TouchableOpacity
   style={styles.topicPreviewItem}
   onPress={startFreeConversationAPI}
@@ -2585,7 +2321,6 @@ setCurrentPhotoIndex(0);
 </TouchableOpacity>
 
 
-        {/* 전체 보기 */}
         <TouchableOpacity
           style={styles.topicViewAllBtn}
           onPress={() => setStep('TOPIC_ROADMAP')}
@@ -2610,10 +2345,8 @@ setCurrentPhotoIndex(0);
   </View>
 )}
 
-{/* ---------------- 4. 로드맵 전체 페이지 (일자 타임라인) ---------------- */}
 {step === 'TOPIC_ROADMAP' && (
   <View style={styles.roadmapWarmContainer}>
-    {/* 상단 네비게이션 헤더 */}
     <View style={styles.roadmapWarmHeader}>
       <TouchableOpacity
         style={styles.roadmapWarmBackBtn}
@@ -2635,7 +2368,6 @@ setCurrentPhotoIndex(0);
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.roadmapWarmScrollContent}
     >
-      {/* 히어로 공간 카드 */}
       <View style={styles.warmSpaceHeroCard}>
         <View style={styles.warmSpaceHeroTag}>
           <Ionicons name="location" size={13} color="#3B82F6" />
@@ -2649,7 +2381,6 @@ setCurrentPhotoIndex(0);
         </Text>
       </View>
 
-      {/* 자유주제 대화 버튼 */}
       <TouchableOpacity
         style={styles.warmFreeTopicButton}
         onPress={startFreeConversationAPI}
@@ -2669,9 +2400,7 @@ setCurrentPhotoIndex(0);
         <Ionicons name="chevron-forward" size={20} color="#070e72" />
       </TouchableOpacity>
 
-      {/* 깔끔한 일자 타임라인 로드맵 */}
       <View style={styles.cleanRoadmapList}>
-        {/* 왼쪽에 들어가는 수직 연결선 */}
         <View style={styles.cleanVerticalLine} />
 
         {recommendedTopics.map((item, index) => {
@@ -2691,7 +2420,6 @@ setCurrentPhotoIndex(0);
               onPress={() => startConversationAPI(item)}
               activeOpacity={0.85}
             >
-              {/* 좌측 스텝 번호 원형 배지 */}
               <View
                 style={[
                   styles.cleanNodeBadge,
@@ -2708,7 +2436,6 @@ setCurrentPhotoIndex(0);
                 </Text>
               </View>
 
-              {/* 중앙 주제 텍스트 & START 태그 */}
               <View style={styles.cleanNodeTextWrapper}>
                 <Text
                   style={[
@@ -2740,10 +2467,8 @@ setCurrentPhotoIndex(0);
   </View>
 )}
 
-{/* ---------------- 5. 대화 화면 (타이머 & 피드백 버튼 복구) ---------------- */}
 {step === 'CHAT' && (
   <View style={styles.chatWarmContainer}>
-    {/* 상단 헤더: 뒤로가기 / 주제 / 타이머 */}
     <View style={styles.chatWarmHeader}>
       <TouchableOpacity
         onPress={() => setStep('MAIN_LEARNING')}
@@ -2753,14 +2478,12 @@ setCurrentPhotoIndex(0);
         <Ionicons name="chevron-back" size={24} color="#1E293B" />
       </TouchableOpacity>
 
-      {/* 선택한 추천 주제 (중앙) */}
       <View style={{ alignItems: 'center', flex: 1, paddingHorizontal: 8 }}>
         <Text style={styles.chatWarmHeaderTitle} numberOfLines={1}>
           {currentTopic || '자유 대화'}
         </Text>
       </View>
 
-      {/* 우측 타이머 + AI 응답 표시 */}
 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
   <View style={styles.timerBadgeWarm}>
     <Ionicons
@@ -2806,7 +2529,6 @@ setCurrentPhotoIndex(0);
 </View>
     </View>
 
-    {/* 대화 스크롤 영역 */}
     <ScrollView
       ref={scrollViewRef}
       style={styles.chatWarmScrollView}
@@ -2819,7 +2541,6 @@ setCurrentPhotoIndex(0);
         return (
           <View key={idx} style={{ marginBottom: 14 }}>
             {!isAI ? (
-              /* 유저 말풍선 (우측, 연파랑) */
               <View style={{ alignItems: 'flex-end', marginLeft: 'auto', maxWidth: '82%' }}>
                 <View style={styles.userBubbleWarm}>
   {chat.isUserThinking ? (
@@ -2854,7 +2575,6 @@ setCurrentPhotoIndex(0);
 </View>
               </View>
             ) : (
-              /* AI 말풍선 (좌측, 흰색) */
               <View style={{ alignItems: 'flex-start', maxWidth: '82%' }}>
  <View style={styles.aiBubbleWarm}>
   {(recordingState === 'RECORDING' || aiStatus === 'THINKING') && !chat.isOpening ? (
@@ -2895,10 +2615,8 @@ setCurrentPhotoIndex(0);
 
     </ScrollView>
 
-    {/* 하단 마이크 & 음파 & 피드백 버튼 통합 플레이트 */}
     <View style={styles.warmBottomArea}>
       <View style={styles.micWavePlate}>
-        {/* 좌측 음파 애니메이션 */}
         <View style={styles.warmWaveformContainer}>
           {waveAnimValues.slice(0, 4).map((animVal, i) => (
             <Animated.View
@@ -2911,7 +2629,6 @@ setCurrentPhotoIndex(0);
           ))}
         </View>
 
-        {/* 중앙 원형 마이크 버튼 */}
         <TouchableOpacity
           style={styles.warmMicCircle}
           onPress={handleMicButtonPress}
@@ -2920,7 +2637,6 @@ setCurrentPhotoIndex(0);
           <Ionicons name="mic" size={26} color="#2563EB" />
         </TouchableOpacity>
 
-        {/* 우측 피드백 이동 버튼 (조건부 노출) */}
         <View style={styles.warmSideActionRow}>
           {showFeedbackBtn ? (
             <TouchableOpacity
@@ -2944,7 +2660,6 @@ setCurrentPhotoIndex(0);
 
 
 const styles = StyleSheet.create({
-  /* ================= 1. CAMERA 스캔 화면 ================= */
   container: { flex: 1, backgroundColor: '#000000' },
   camera: { flex: 1 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'space-between' },
@@ -2984,8 +2699,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000' },
   permissionButton: { backgroundColor: '#3b82f6', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10 },
   permissionText: { color: 'white', fontWeight: 'bold' },
-
-  /* ================= 2. MAIN_LEARNING (촬영 후 학습 & 바운딩 박스) ================= */
   backgroundImage: { flex: 1, resizeMode: 'cover' },
   retakeBtn: {
     position: 'absolute',
@@ -3049,12 +2762,6 @@ const styles = StyleSheet.create({
     color: '#0F172A', 
     letterSpacing: 2,
   },
-
- // ==========================================
-// 객체 도트 UI
-// ==========================================
-
-// 기본 흰색 도트
 objectDot: {
   position: 'absolute',
   width: 14,
@@ -3076,8 +2783,6 @@ selectedObjectDot: {
   borderColor: '#3B82F6',
   borderWidth: 2,
 },
-
-// 객체 정보 말풍선
 objectTooltip: {
   position: 'absolute',
   flexDirection: 'row',
@@ -3122,8 +2827,6 @@ objectSpeakerButton: {
   justifyContent: 'center',
   alignItems: 'center',
 },
-
-  /* 단어 팝업 카드 & AI 추천 주제 카셀 */
   wordPopupCard: {
     position: 'absolute',
     bottom: 105,
@@ -3234,7 +2937,6 @@ objectSpeakerButton: {
     fontWeight: '600',
   },
 
-  /* ================= 3. TOPIC_ROADMAP (일자 타임라인) ================= */
   roadmapWarmContainer: {
     flex: 1,
     backgroundColor: '#FAF7F2',
@@ -3430,8 +3132,6 @@ objectSpeakerButton: {
     fontSize: 8,
     fontWeight: '900',
   },
-
-  //* --- 5단계 대화 화면 전용 스타일 --- */
   chatWarmContainer: {
     flex: 1,
     backgroundColor: '#FAF7F2',
