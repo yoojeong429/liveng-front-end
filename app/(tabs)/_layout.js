@@ -59,7 +59,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="camera"
         options={{
-          tabBarStyle: { display: 'none' }, // 👈 카메라 화면에서 하단 탭바 완전 숨김!
+          tabBarStyle: { display: 'none' },
           tabBarIcon: ({ focused }) => (
             <View style={styles.iconBox}>
               <Ionicons name={focused ? "camera" : "camera-outline"} size={28} color={focused ? "#3b82f6" : "#222"} />
@@ -69,7 +69,6 @@ export default function TabLayout() {
         }}
       />
       
-      {/* 4. 프로필 (app/(tabs)/profile.js) */}
       {/* 4. 프로필 탭 */}
       <Tabs.Screen
         name="profile"
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
   },
  iconBox: {
     alignItems: 'center',
-    justifyContent: 'center', // 👈 justify.content -> justifyContent 로 수정!
+    justifyContent: 'center', 
     marginTop: Platform.OS === 'ios' ? 15 : 0, 
     height: '100%',
   },
